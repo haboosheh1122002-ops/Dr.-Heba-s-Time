@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Heba’s Time</title>
+<meta name="claude:search" content="Heba’s Time is a study-hours tracker for medical students. A big ring timer counts down from a chosen time or counts up, keeps counting even if you leave the page, and saves every second. Bottom tabs hold Study, Majors, Minors and a Summary with a colorful pie chart and best study day.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff0f7;--card:#fff;--ink:#4a1740;--mut:#a35a8c;--teal:#ec4899;--coral:#ff5fa2;--sun:#ffc2dd;--line:#ffd3e8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2a0f22;--card:#3d1833;--ink:#ffeaf5;--mut:#e8a6cc;--line:#5c2a4c}}
+:root[data-theme="dark"]{--bg:#2a0f22;--card:#3d1833;--ink:#ffeaf5;--mut:#e8a6cc;--line:#5c2a4c}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;padding:14px 14px 96px;max-width:560px;margin:0 auto}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.logo{width:42px;height:42px;border-radius:14px;background:var(--sun);display:grid;place-items:center;font-size:24px;transform:rotate(-6deg)}
+h1{margin:0;font-size:26px;letter-spacing:.3px}h1 span{color:var(--coral)}
+button{font:inherit;border:0;cursor:pointer;color:inherit;background:none}
+#study{text-align:center}
+.sel{display:inline-block;background:var(--card);border:2px dashed var(--teal);border-radius:99px;padding:8px 16px;font-size:14px;font-weight:700;color:var(--teal);margin:4px 0 10px;max-width:100%}
+.ringwrap{position:relative;width:min(78vw,300px);margin:0 auto}
+.ringwrap svg{width:100%;display:block}
+.trk{fill:none;stroke:var(--line);stroke-width:14}
+.prg{fill:none;stroke:var(--teal);stroke-width:14;stroke-linecap:round;stroke-dasharray:565.49;stroke-dashoffset:565.49;transition:stroke-dashoffset .5s linear}
+.mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#clk{font-size:clamp(34px,11vw,50px);font-weight:800;font-variant-numeric:tabular-nums}
+#sub{font-size:13px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.seg{display:inline-flex;background:var(--card);border:2px solid var(--line);border-radius:99px;padding:4px;margin:16px 0 8px}
+.seg button{padding:8px 18px;border-radius:99px;font-weight:700;color:var(--mut)}
+.seg button.on{background:var(--teal);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0}
+.chips button{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 14px;font-weight:700}
+.chips button.on{background:var(--sun);border-color:var(--teal);color:#6b1450}
+.cust{display:flex;gap:6px;align-items:center;justify-content:center;margin:8px 0;font-weight:700}
+.cust input{width:64px;border:2px solid var(--line);border-radius:12px;padding:8px;font:inherit;text-align:center;background:var(--card);color:var(--ink)}
+.cust button{background:var(--ink);color:var(--bg);border-radius:12px;padding:9px 14px;font-weight:700}
+.ctl{display:flex;gap:10px;justify-content:center;margin:14px 0 6px}
+.go{background:var(--coral);color:#fff;font-size:20px;font-weight:800;border-radius:20px;padding:14px 40px;box-shadow:0 6px 0 #d63a82}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 #d63a82}
+.rst{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px 20px;font-weight:700}
+#msg{min-height:20px;font-size:14px;font-weight:700;color:var(--coral);margin-top:6px}
+.note{font-size:13px;color:var(--mut);margin-top:4px}
+.card{background:var(--card);border-radius:20px;margin:10px 0;padding:4px 14px;border:2px solid var(--line)}
+.card>summary{font-size:17px;font-weight:800}
+summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;padding:12px 0;list-style:none}
+summary::-webkit-details-marker{display:none}
+.sub{border-top:2px dotted var(--line)}
+.sub>summary{font-size:15px;font-weight:700}.meta{display:block;font-size:12px;font-weight:600;color:var(--mut)}.tl{margin:4px 0 10px;background:var(--bg);border-radius:14px;padding:0 10px}.tl>summary{font-size:14px;font-weight:800;color:var(--teal);padding:9px 0}
+.pill{background:var(--teal);color:#fff;border-radius:10px;padding:3px 10px;font-size:13px;font-weight:800;white-space:nowrap}
+.pill.s{background:var(--sun);color:#6b1450}
+.tp{display:flex;align-items:center;gap:8px;padding:6px 0 6px 8px;font-size:14px}
+.tp span:first-child{flex:1}
+.tp button,.add button{background:var(--coral);color:#fff;padding:6px 12px;border-radius:10px;font-size:13px;font-weight:700}
+.tp button.cur{background:var(--teal)}
+.add{display:flex;gap:6px;padding:6px 0 12px}
+.add input{flex:1;min-width:0;border:2px solid var(--line);border-radius:10px;padding:8px;font:inherit;background:var(--bg);color:var(--ink)}
+.sum h2{font-size:18px;margin:16px 0 6px}
+.legend div,.rank>div{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:14px}
+.rank>div{display:block}.rank>div>div{display:flex;gap:8px;justify-content:space-between}
+.dot{width:12px;height:12px;border-radius:4px;flex:none}
+.bar{height:8px;border-radius:6px;margin-top:3px}
+.best{background:var(--sun);color:#6b1450;border-radius:16px;padding:12px;font-size:15px}
+.hint{font-size:13px;color:var(--mut);margin-top:14px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--card);border-top:2px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;max-width:130px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:14px;font-size:12px;font-weight:800;color:var(--mut)}
+nav button i{font-style:normal;font-size:22px}
+nav button.on{color:var(--teal);background:var(--bg)}
+@media print{nav,#study,.hint{display:none!important}body{background:#fff;color:#000;padding:0}}
+</style></head><body>
+<header><div class="logo">⏱</div><h1>Heba’s <span>Time</span></h1></header>
+<section id="study">
+  <button class="sel" id="lbl" onclick="tab('major')"></button>
+  <div class="ringwrap">
+    <svg viewBox="0 0 200 200"><circle class="trk" cx="100" cy="100" r="90"/><circle id="ring" class="prg" cx="100" cy="100" r="90" transform="rotate(-90 100 100)"/></svg>
+    <div class="mid"><div id="clk">00:00:00</div><div id="sub"></div></div>
+  </div>
+  <div class="seg"><button id="md" onclick="setMode('down')">Countdown</button><button id="mu" onclick="setMode('up')">Count up</button></div>
+  <div id="setrow">
+    <div class="note" id="cap"></div><div class="chips" id="chips"></div>
+    <div class="cust"><input id="hh" type="number" min="0" max="23" value="1" aria-label="Hours">h<input id="mm" type="number" min="0" max="59" value="0" aria-label="Minutes">m<button onclick="setT()">Set time</button></div>
+  </div>
+  <div class="ctl"><button class="go" id="go" onclick="go()">Start</button><button class="rst" onclick="reset()">Reset</button></div>
+  <div id="msg"></div>
+  <div class="note" id="ends"></div>
+  <div class="note" id="today"></div>
+</section>
+<div id="main"></div>
+<nav>
+  <button id="t-study" onclick="tab('study')"><i>⏱</i>Study</button>
+  <button id="t-major" onclick="tab('major')"><i>🩺</i>Majors</button>
+  <button id="t-minor" onclick="tab('minor')"><i>🔬</i>Minors</button>
+  <button id="t-sum" onclick="tab('sum')"><i>📊</i>Summary</button>
+</nav>
+<script>
+const KEY='hebas-time-v1';
+const COL=['#ec4899','#ff9ec7','#be185d','#f472b6','#c084fc','#fb7185','#ffb3c7','#a21caf','#fda4af','#9333ea'];
+const PRE=[15,25,45,60,90,120];
+const C=565.49;
+let S,TAB='study';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+const day=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+const hm=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+'h '+m+'m':m+'m'};
+const clock=s=>{s=Math.max(0,Math.floor(s));return p2(Math.floor(s/3600))+':'+p2(Math.floor(s%3600/60))+':'+p2(s%60)};
+function init(){
+  const mk=(n,g,subs)=>({n,g,subs:(subs||['General']).map(x=>({n:x,t:[]}))});
+  return{tree:[
+    mk('Internal Medicine','major',['Cardiology','Pulmonology','Nephrology','Endocrinology','Neurology','Rheumatology','Hematology']),
+    mk('Surgery','major'),mk('Obstetrics and Gynecology','major'),mk('Pediatrics','major'),
+    mk('Ophthalmology','minor'),mk('Dermatology','minor'),mk('Urology','minor'),mk('Orthopedics','minor'),mk('ENT','minor'),mk('Neurosurgery','minor')],
+    log:{},open:{},T:{mode:'down',target:3600,el:0,run:false,last:0,sel:null}};
+}
+function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+  if(!S||!S.tree)S=init();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function agg(){const a={};for(const d in S.log)for(const k in S.log[d])a[k]=(a[k]||0)+S.log[d][k];return a}
+function tot(a,pre){let t=0;for(const k in a)if(k.indexOf(pre)===0)t+=a[k];return t}
+const nS=(a,pre)=>Object.keys(a).filter(k=>k.indexOf(pre)===0&&a[k]>=1).length;
+function msg(t){$('msg').textContent=t;setTimeout(()=>{if($('msg').textContent===t)$('msg').textContent=''},6000)}
+function beep(){try{const c=new (window.AudioContext||window.webkitAudioContext)();for(let i=0;i<6;i++){const x=c.createOscillator(),g=c.createGain();x.connect(g);g.connect(c.destination);x.frequency.value=i%2?660:880;g.gain.value=.25;x.start(c.currentTime+i*.35);x.stop(c.currentTime+i*.35+.25)}}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
+function done(){beep();msg(S.T.mode==='up'?'🎯 Goal reached — keep going or take a break!':'🎉 Time’s up — wonderful work, Heba!')}
+function tick(){const T=S.T;if(!T.run)return false;const n=Date.now();let d=(n-T.last)/1000;
+  if(T.mode==='down')d=Math.min(d,T.target-T.el);else d=Math.min(d,43200);
+  if(d<0)d=0;T.last=n;T.el+=d;
+  const l=S.log[day()]=S.log[day()]||{};l[T.sel]=(l[T.sel]||0)+d;
+  if(T.mode==='down'&&T.el>=T.target-.001){T.run=false;save();paintT();return true}
+  const hit=T.mode==='up'&&T.goal>0&&T.el-d<T.goal&&T.el>=T.goal;save();return hit}
+function go(){const T=S.T;
+  if(!T.sel){msg('Pick a topic first — tap “Study” next to one.');tab('major');return}
+  if(T.run){tick();T.run=false}else{if(T.mode==='down'&&T.el>=T.target)T.el=0;T.run=true;T.last=Date.now()}
+  save();paintT()}
+function reset(){tick();S.T.run=false;S.T.el=0;save();paintT();msg('Timer reset — your saved study time is safe.')}
+function setMode(m){tick();S.T.run=false;S.T.mode=m;S.T.el=0;save();paintT()}
+function preset(m){tick();if(S.T.mode==='down'){S.T.run=false;S.T.target=m*60;S.T.el=0}else S.T.goal=m*60;save();paintT()}
+function setT(){const s=(+$('hh').value||0)*3600+(+$('mm').value||0)*60;
+  if(s<60){msg('Choose at least 1 minute.');return}
+  tick();if(S.T.mode==='down'){S.T.run=false;S.T.target=s;S.T.el=0}else S.T.goal=s;save();paintT()}
+function noGoal(){S.T.goal=0;save();paintT()}
+function pick(i,j,k){tick();const sp=S.tree[i],sb=sp.subs[j];S.T.sel=[sp.n,sb.n,sb.t[k]].join('|');save();paintT();tab('study');window.scrollTo(0,0)}
+function paintT(){const T=S.T,dn=T.mode==='down';
+  const left=dn?T.target-T.el:T.el;
+  $('clk').textContent=clock(left);
+  $('sub').textContent=dn?'remaining':(T.goal>0?'goal '+hm(T.goal):'studied');
+  const pr=dn?Math.max(0,(T.target-T.el)/T.target):(T.goal>0?Math.min(1,T.el/T.goal):(T.el%3600)/3600);
+  $('ring').style.strokeDashoffset=C*(1-pr);
+  $('go').textContent=T.run?'Pause':(T.el>0?'Resume':'Start');
+  $('mu').className=dn?'':'on';$('md').className=dn?'on':'';
+  $('cap').textContent=dn?'Study for':'Goal (optional)';
+  $('chips').innerHTML=PRE.map(m=>`<button class="${(dn?T.target:T.goal)===m*60?'on':''}" onclick="preset(${m})">${m>=60?(m/60)+'h':m+'m'}</button>`).join('')+(dn?'':`<button class="${T.goal>0?'':'on'}" onclick="noGoal()">No goal</button>`);
+  $('lbl').textContent=T.sel?'📖 '+T.sel.split('|').join(' › '):'👉 Choose a topic to study';
+  const rem=dn?T.target-T.el:(T.goal>0?T.goal-T.el:0);
+  $('ends').textContent=(T.run&&rem>0)?(dn?'🔔 Ends at ':'🎯 Goal at ')+new Date(Date.now()+rem*1000).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';
+  const a=S.log[day()]||{};let t=0;for(const k in a)t+=a[k];
+  $('today').textContent='Today: '+hm(t)+' · saved every second';
+  document.title=(T.run?clock(left)+' · ':'')+'Heba’s Time'}
+function tab(t){TAB=t;render()}
+function tg(id,o){S.open[id]=o;save()}
+function addS(i){const v=$('s-'+i).value.trim().replace(/\|/g,'/');if(!v)return;S.tree[i].subs.push({n:v,t:[]});S.open[i]=1;save();render()}
+function addT(i,j){const v=$('n-'+i+'-'+j).value.trim().replace(/\|/g,'/');if(!v)return;S.tree[i].subs[j].t.push(v);S.open[i]=1;S.open[i+'-'+j]=1;save();render()}
+function tree(g){const a=agg();return S.tree.map((sp,i)=>sp.g!==g?'':
+ `<details class="card" ${S.open[i]?'open':''} ontoggle="tg(${i},this.open)"><summary><span>${esc(sp.n)}<span class="meta">${sp.subs.reduce((q,x)=>q+x.t.length,0)} topics · ${nS(a,sp.n+'|')} studied</span></span><span class="pill">${hm(tot(a,sp.n+'|'))}</span></summary>`+
+ sp.subs.map((sb,j)=>`<details class="sub" ${S.open[i+'-'+j]?'open':''} ontoggle="tg('${i}-${j}',this.open)"><summary><span>${esc(sb.n)}<span class="meta">${sb.t.length} topics · ${nS(a,sp.n+'|'+sb.n+'|')} studied</span></span><span class="pill">${hm(tot(a,sp.n+'|'+sb.n+'|'))}</span></summary><div class="add"><input id="n-${i}-${j}" placeholder="Add a topic…"><button onclick="addT(${i},${j})">Add</button></div><details class="tl" ${S.open[i+'-'+j+'t']?'open':''} ontoggle="tg('${i}-${j}t',this.open)"><summary>📚 Topics list (${sb.t.length})</summary>`+
+  sb.t.map((t,k)=>{const key=[sp.n,sb.n,t].join('|');return `<div class="tp"><span>${esc(t)}</span><span class="pill s">${hm(a[key]||0)}</span><button class="${S.T.sel===key?'cur':''}" onclick="pick(${i},${j},${k})">${S.T.sel===key?'Selected':'Study'}</button></div>`}).join('')+
+  `</details></details>`).join('')+
+ `<div class="add"><input id="s-${i}" placeholder="Add a subsection…"><button onclick="addS(${i})">Add</button></div></details>`).join('')}
+function pie(items){const t=items.reduce((a,b)=>a+b.v,0);if(!t)return'';let a=-Math.PI/2,s='<svg viewBox="-1 -1 2 2" width="210" height="210" style="display:block;margin:8px auto" role="img" aria-label="Pie chart of study hours">';
+ if(items.length===1)s+=`<circle r="1" fill="${items[0].c}"/>`;
+ else items.forEach(it=>{const x=it.v/t*2*Math.PI,b=a+x;s+=`<path d="M0 0L${Math.cos(a)} ${Math.sin(a)}A1 1 0 ${x>Math.PI?1:0} 1 ${Math.cos(b)} ${Math.sin(b)}Z" fill="${it.c}"/>`;a=b});
+ return s+'<circle r=".5" fill="var(--card)"/></svg>'}
+function summary(){const a=agg(),all=Object.values(a).reduce((x,y)=>x+y,0);
+ if(all<1)return '<div class="card sum"><p>No study time yet. Pick a topic, press Start, and your summary will appear here. 🌟</p></div>';
+ const bySp={},bySb={};for(const k in a){const p=k.split('|');bySp[p[0]]=(bySp[p[0]]||0)+a[k];const q=p[0]+' › '+p[1];bySb[q]=(bySb[q]||0)+a[k]}
+ const sp=Object.entries(bySp).sort((x,y)=>y[1]-x[1]).map((e,i)=>({n:e[0],v:e[1],c:COL[i%COL.length]}));
+ const sb=Object.entries(bySb).sort((x,y)=>y[1]-x[1]).slice(0,8);
+ const tp=Object.entries(a).sort((x,y)=>y[1]-x[1]).slice(0,8);
+ let best=null;for(const d in S.log){const t=Object.values(S.log[d]).reduce((x,y)=>x+y,0);if(!best||t>best.t)best={d,t}}
+ const dk=Object.entries(S.log[best.d]).sort((x,y)=>y[1]-x[1])[0][0].split('|');
+ const ds={};for(const k in S.log[best.d]){const n=k.split('|')[0];ds[n]=(ds[n]||0)+S.log[best.d][k]}
+ const dsp=Object.entries(ds).sort((x,y)=>y[1]-x[1])[0][0];
+ const dt=new Date(best.d+'T00:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+ const mx=sb[0][1],mt=tp[0][1];
+ const nTop=Object.keys(a).filter(k=>a[k]>=1).length;
+ const stud=S.tree.map((s,i)=>{const ks=Object.keys(a).filter(k=>k.indexOf(s.n+'|')===0&&a[k]>=1);if(!ks.length)return '';
+  return `<details class="sub" ${S.open['u'+i]?'open':''} ontoggle="tg('u${i}',this.open)"><summary><span>${esc(s.n)}<span class="meta">${ks.length} topics</span></span><span class="pill">${hm(tot(a,s.n+'|'))}</span></summary>`+
+  s.subs.map((b,j)=>{const ps=s.n+'|'+b.n+'|';const kk=ks.filter(k=>k.indexOf(ps)===0);if(!kk.length)return '';
+   return `<details class="tl" ${S.open['u'+i+'-'+j]?'open':''} ontoggle="tg('u${i}-${j}',this.open)"><summary><span>${esc(b.n)} · ${kk.length} topics</span><span class="pill s">${hm(tot(a,ps))}</span></summary>`+kk.map(k=>`<div class="tp"><span>${esc(k.slice(ps.length))}</span><span class="pill s">${hm(a[k])}</span></div>`).join('')+`</details>`}).join('')+`</details>`}).join('');
+ return `<div class="card sum"><h2>🏆 Total: ${hm(all)}</h2>${pie(sp)}
+ <div class="legend">${sp.map(x=>`<div><span class="dot" style="background:${x.c}"></span><span style="flex:1">${esc(x.n)}</span><b>${hm(x.v)}</b><span style="color:var(--mut)">${Math.round(x.v/all*100)}%</span></div>`).join('')}</div>
+ <h2>⭐ Best study day</h2><div class="best"><b>${esc(dt)}</b> — ${hm(best.t)}<br>Most studied: ${esc(dsp)} › ${esc(dk[1])} › ${esc(dk[2])}</div>
+ <h2>📚 Topics studied: ${nTop} · ${hm(all)}</h2><div>${stud}</div><h2>Top subsections</h2><div class="rank">${sb.map((e,i)=>`<div><div><span>${esc(e[0])}</span><b>${hm(e[1])}</b></div><div class="bar" style="width:${Math.max(4,e[1]/mx*100)}%;background:${COL[i%COL.length]}"></div></div>`).join('')}</div>
+ <h2>Top topics</h2><div class="rank">${tp.map((e,i)=>`<div><div><span>${esc(e[0].split('|').slice(1).join(' › '))}</span><b>${hm(e[1])}</b></div><div class="bar" style="width:${Math.max(4,e[1]/mt*100)}%;background:${COL[(i+3)%COL.length]}"></div></div>`).join('')}</div></div>
+ <p class="hint">To keep this as a PDF, use the artifact’s Export → PDF option while this tab is open.</p>`}
+function render(){['study','major','minor','sum'].forEach(t=>$('t-'+t).className=t===TAB?'on':'');
+ $('study').style.display=TAB==='study'?'block':'none';
+ $('main').innerHTML=TAB==='study'?'':(TAB==='sum'?summary():tree(TAB))}
+load();
+if(S.T.run){const gap=(Date.now()-S.T.last)/1000;const fin=tick();
+  if(gap>5)msg('Welcome back — counted '+hm(Math.min(gap,S.T.mode==='down'?gap:43200))+' while you were away.');
+  if(fin)done()}
+paintT();render();
+let n=0;setInterval(()=>{if(tick())done();paintT();if(++n%15===0&&TAB!=='study'&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))render()},1000);
+document.addEventListener('visibilitychange',()=>{if(tick())done();save();paintT()});
+window.addEventListener('pagehide',()=>{tick();save()});
+</script></body></html>
